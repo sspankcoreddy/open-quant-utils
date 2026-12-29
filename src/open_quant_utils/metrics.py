@@ -63,3 +63,13 @@ def kelly_criterion(win_rate: float, payoff_ratio: float) -> float:
     if not payoff_ratio > 0:
         raise ValueError("payoff_ratio must be positive")
     return win_rate - (1 - win_rate) / payoff_ratio
+
+
+def profit_factor(trade_pnls: list[float]) -> float:
+    """Return gross profit divided by the absolute gross loss."""
+    if not trade_pnls:
+        raise ValueError("trade_pnls must not be empty")
+    gross_loss = abs(sum(pnl for pnl in trade_pnls if pnl < 0))
+    if gross_loss == 0:
+        raise ValueError("trade_pnls must contain at least one losing trade")
+    return sum(pnl for pnl in trade_pnls if pnl > 0) / gross_loss
