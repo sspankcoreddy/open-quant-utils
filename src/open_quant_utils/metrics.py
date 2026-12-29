@@ -54,3 +54,12 @@ def vwap(prices: list[float], volumes: list[float]) -> float:
     if total_volume == 0:
         raise ValueError("total volume must be positive")
     return sum(p * v for p, v in zip(prices, volumes)) / total_volume
+
+
+def kelly_criterion(win_rate: float, payoff_ratio: float) -> float:
+    """Return the optimal Kelly fraction; negative means there is no edge."""
+    if not 0 <= win_rate <= 1:
+        raise ValueError("win_rate must be between 0 and 1")
+    if not payoff_ratio > 0:
+        raise ValueError("payoff_ratio must be positive")
+    return win_rate - (1 - win_rate) / payoff_ratio
