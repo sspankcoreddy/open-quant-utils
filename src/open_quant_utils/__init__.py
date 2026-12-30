@@ -1,5 +1,6 @@
 from .metrics import (
     annualized_volatility,
+    bollinger_bands,
     kelly_criterion,
     position_size,
     profit_factor,
@@ -9,6 +10,7 @@ from .metrics import (
 
 __all__ = [
     "annualized_volatility",
+    "bollinger_bands",
     "kelly_criterion",
     "position_size",
     "profit_factor",
