@@ -44,6 +44,25 @@ def annualized_volatility(returns: list[float], periods_per_year: int = 252) -> 
         raise ValueError("periods_per_year must be a positive integer")
     return stdev(returns) * sqrt(periods_per_year)
 
+
+def sharpe_ratio(
+    returns: list[float],
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = 252,
+) -> float:
+    """Return the annualized Sharpe ratio using a per-period risk-free rate."""
+    if len(returns) < 2:
+        raise ValueError("returns must contain at least 2 values")
+    if type(periods_per_year) is not int or periods_per_year <= 0:
+        raise ValueError("periods_per_year must be a positive integer")
+
+    excess_returns = [r - risk_free_rate for r in returns]
+    deviation = stdev(excess_returns)
+    if deviation == 0:
+        raise ValueError("excess returns have zero standard deviation")
+    return mean(excess_returns) / deviation * sqrt(periods_per_year)
+
+
 def vwap(prices: list[float], volumes: list[float]) -> float:
     """Return the cumulative volume-weighted average price."""
     if len(prices) != len(volumes):
