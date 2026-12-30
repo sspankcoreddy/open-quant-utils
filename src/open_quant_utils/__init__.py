@@ -3,6 +3,7 @@ from .metrics import (
     kelly_criterion,
     position_size,
     profit_factor,
+    risk_reward_ratio,
     rolling_z_score,
     vwap,
 )
@@ -12,6 +13,7 @@ __all__ = [
     "kelly_criterion",
     "position_size",
     "profit_factor",
+    "risk_reward_ratio",
     "rolling_z_score",
     "vwap",
 ]
