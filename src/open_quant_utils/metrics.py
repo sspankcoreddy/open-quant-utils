@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from math import sqrt
 from statistics import mean, pstdev, stdev
 
@@ -73,3 +74,21 @@ def profit_factor(trade_pnls: list[float]) -> float:
     if gross_loss == 0:
         raise ValueError("trade_pnls must contain at least one losing trade")
     return sum(pnl for pnl in trade_pnls if pnl > 0) / gross_loss
+
+def bollinger_bands(
+    prices: list[float], period: int = 20, num_std: float = 2.0
+) -> list[tuple[float, float, float]]:
+    """Return lower, middle and upper bands for each complete window."""
+    if type(period) is not int or not 1 <= period <= len(prices):
+        raise ValueError("period must be an integer between 1 and the number of prices")
+    if not math.isfinite(num_std) or num_std <= 0:
+        raise ValueError("num_std must be positive and finite")
+    if not all(math.isfinite(price) for price in prices):
+        raise ValueError("prices must be finite")
+    bands = []
+    for end in range(period, len(prices) + 1):
+        window = prices[end - period:end]
+        middle = mean(window)
+        width = num_std * pstdev(window)
+        bands.append((middle - width, middle, middle + width))
+    return bands
