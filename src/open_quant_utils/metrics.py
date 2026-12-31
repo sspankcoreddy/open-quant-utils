@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from math import sqrt
+from itertools import pairwise
+from math import isfinite, sqrt
 from statistics import mean, pstdev, stdev
 
 
@@ -34,6 +35,32 @@ def rolling_z_score(values: list[float], period: int = 20) -> list[float]:
             raise ValueError("window has zero variance")
         scores.append((window[-1] - mean(window)) / deviation)
     return scores
+
+
+def relative_strength_index(prices: list[float], period: int = 14) -> list[float]:
+    """Return Wilder's RSI from prices[period] onward, or 100 when losses are zero."""
+    if type(period) is not int or period <= 0:
+        raise ValueError("period must be a positive integer")
+    if not isinstance(prices, list) or len(prices) <= period:
+        raise ValueError("prices must contain at least period + 1 values")
+    if any(type(price) not in (int, float) or not isfinite(price) for price in prices):
+        raise ValueError("prices must be finite numbers")
+
+    result = []
+    avg_gain = avg_loss = 0.0
+    for i, (previous, current) in enumerate(pairwise(prices), start=1):
+        change = current - previous
+        if not isfinite(change):
+            raise ValueError("price changes must be finite")
+        # Seed with running means, then keep Wilder's weight of 1 / period.
+        n = min(i, period)
+        previous_weight = (n - 1) / n
+        avg_gain = previous_weight * avg_gain + max(change, 0.0) / n
+        avg_loss = previous_weight * avg_loss + max(-change, 0.0) / n
+        if i >= period:
+            rsi = 100.0 if avg_loss == 0 else 100.0 * (avg_gain / (avg_gain + avg_loss))
+            result.append(rsi)
+    return result
 
 
 def annualized_volatility(returns: list[float], periods_per_year: int = 252) -> float:
