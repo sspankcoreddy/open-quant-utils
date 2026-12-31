@@ -73,3 +73,12 @@ def profit_factor(trade_pnls: list[float]) -> float:
     if gross_loss == 0:
         raise ValueError("trade_pnls must contain at least one losing trade")
     return sum(pnl for pnl in trade_pnls if pnl > 0) / gross_loss
+
+
+def risk_reward_ratio(entry_price: float, stop_price: float, target_price: float,) -> float:
+    """Return the potential reward divided by the risk per unit."""
+    if not (stop_price < entry_price < target_price or target_price < entry_price < stop_price):
+        raise ValueError("stop_price and target_price must be on opposite sides of entry_price")
+    risk = abs(entry_price - stop_price)
+    reward = abs(target_price - entry_price)
+    return reward / risk
