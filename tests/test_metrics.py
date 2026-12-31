@@ -1,5 +1,11 @@
 import pytest
-from open_quant_utils import annualized_volatility, position_size, rolling_z_score, vwap
+from open_quant_utils import (
+    annualized_volatility,
+    position_size,
+    rolling_z_score,
+    sharpe_ratio,
+    vwap,
+)
 
 
 def test_position_size_basic() -> None:
@@ -49,6 +55,41 @@ def test_annualized_volatility_too_few_returns(returns: list[float]) -> None:
 def test_annualized_volatility_invalid_periods(periods: int) -> None:
     with pytest.raises(ValueError, match="positive integer"):
         annualized_volatility([0.01, 0.02], periods_per_year=periods)
+
+
+def test_sharpe_ratio_basic() -> None:
+    returns = [0.01, 0.02, 0.03]
+    # Mean 0.02 and sample standard deviation 0.01 give a periodic ratio of 2.
+    assert sharpe_ratio(returns) == pytest.approx(2 * (252 ** 0.5))
+
+
+def test_sharpe_ratio_with_periodic_risk_free_rate() -> None:
+    # Mean excess return -0.005, sample standard deviation 0.01, annualization factor 2.
+    assert sharpe_ratio(
+        [0.01, 0.02, 0.03], risk_free_rate=0.025, periods_per_year=4
+    ) == pytest.approx(-1.0)
+
+
+def test_sharpe_ratio_zero_mean() -> None:
+    assert sharpe_ratio([-0.01, 0.01], periods_per_year=1) == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize("returns", [[], [0.01]])
+def test_sharpe_ratio_too_few_returns(returns: list[float]) -> None:
+    with pytest.raises(ValueError, match="at least 2"):
+        sharpe_ratio(returns)
+
+
+def test_sharpe_ratio_zero_standard_deviation() -> None:
+    with pytest.raises(ValueError, match="zero standard deviation"):
+        sharpe_ratio([0.02, 0.02])
+
+
+@pytest.mark.parametrize("periods", [0, -252, 252.5, True])
+def test_sharpe_ratio_invalid_periods(periods: int) -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        sharpe_ratio([0.01, 0.02], periods_per_year=periods)
+
 
 def test_vwap_weights_by_volume() -> None:
     assert vwap([10.0, 20.0, 30.0], [1.0, 1.0, 2.0]) == pytest.approx(22.5)

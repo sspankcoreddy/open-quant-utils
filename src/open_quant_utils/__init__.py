@@ -5,6 +5,7 @@ from .metrics import (
     profit_factor,
     risk_reward_ratio,
     rolling_z_score,
+    sharpe_ratio,
     vwap,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "profit_factor",
     "risk_reward_ratio",
     "rolling_z_score",
+    "sharpe_ratio",
     "vwap",
 ]
